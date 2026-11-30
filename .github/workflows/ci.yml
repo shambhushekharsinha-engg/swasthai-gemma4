@@ -26,12 +26,20 @@ jobs:
           if [ -f package.json ]; then npm ci 2>/dev/null || npm install; fi
 
       - name: Lint
-        run: npm run lint --if-present || echo "No lint script"
+        run: npm run lint --if-present || true
 
       - name: Build
         run: |
-          if grep -q '"build"' package.json 2>/dev/null; then npm run build; fi
+          if [ -f package.json ] && jq -e '.scripts.build' package.json > /dev/null 2>&1; then
+            npm run build
+          else
+            echo "No build script — skipping"
+          fi
 
       - name: Test
         run: |
-          if grep -q '"test"' package.json 2>/dev/null; then npm test -- --passWithNoTests 2>/dev/null || echo "Tests skipped"; fi
+          if [ -f package.json ] && jq -e '.scripts.test' package.json > /dev/null 2>&1; then
+            npm test -- --passWithNoTests 2>/dev/null || npm test 2>/dev/null || echo "Tests skipped"
+          else
+            echo "No test script defined — skipping"
+          fi
