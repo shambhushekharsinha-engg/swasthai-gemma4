@@ -19,11 +19,14 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: "20"
-          cache: "npm"
 
       - name: Install dependencies
         run: |
-          if [ -f package.json ]; then npm ci 2>/dev/null || npm install; fi
+          if [ -f package.json ]; then
+            if [ -f package-lock.json ]; then npm ci; else npm install; fi
+          else
+            echo "No package.json found — skipping"
+          fi
 
       - name: Lint
         run: npm run lint --if-present || true
